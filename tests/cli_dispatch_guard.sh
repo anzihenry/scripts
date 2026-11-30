@@ -2,16 +2,10 @@
 # filepath: tests/cli_dispatch_guard.sh
 
 set -euo pipefail
+source "${0:A:h}/lib/guard.sh"
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-
-PASS_COUNT=0
-
-pass() { printf '[PASS] %s\n' "$1"; PASS_COUNT=$((PASS_COUNT + 1)); }
-fail() { printf '[FAIL] %s\n' "$1" >&2; exit 1; }
-assert_eq() { [[ "$1" == "$2" ]] || { printf 'expected: %s\nactual:   %s\n' "$2" "$1" >&2; fail "$3"; }; pass "$3"; }
-assert_contains() { [[ "$1" == *"$2"* ]] || { printf 'missing substring: %s\noutput: %s\n' "$2" "$1" >&2; fail "$3"; }; pass "$3"; }
 
 error() { printf 'ERROR:%s\n' "$*" >&2; }
 usage_error() { printf 'USAGE_ERROR:%s|%s\n' "$1" "$2"; return 1; }

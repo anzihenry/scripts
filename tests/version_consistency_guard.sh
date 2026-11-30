@@ -9,21 +9,10 @@
 # 纯本地只读检查，不依赖 gh / tag / 网络，可在普通 PR 的 CI 中执行。
 
 set -euo pipefail
+source "${0:A:h}/lib/guard.sh"
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-
-PASS_COUNT=0
-
-pass() {
-  printf '[PASS] %s\n' "$1"
-  PASS_COUNT=$((PASS_COUNT + 1))
-}
-
-fail() {
-  printf '[FAIL] %s\n' "$1" >&2
-  exit 1
-}
 
 # 从文件提取版本号；无匹配时输出空串（不因 grep 非零退出）。
 extract_version() {

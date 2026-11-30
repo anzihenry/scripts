@@ -3,6 +3,7 @@
 # 真实子进程/临时文件验证并发、条件调用、信号、事务提交及无副作用预览。
 set -euo pipefail
 setopt no_bg_nice
+source "${0:A:h}/lib/guard.sh"
 ROOT="${0:A:h:h}"
 SANDBOX="$(mktemp -d "${TMPDIR:-/tmp}/reliability.XXXXXXXX")"
 trap 'rm -rf "$SANDBOX"' EXIT
@@ -12,10 +13,7 @@ mkdir -p "$HOME" "$TMPDIR"
 source "$ROOT/lib/colors.sh"
 source "$ROOT/lib/utils.sh"
 source "$ROOT/lib/config_writer.sh"
-PASS_COUNT=0
 start_background() { "$@" & LAST_CHILD_PID=$!; }
-pass() { print "[PASS] $1"; PASS_COUNT=$((PASS_COUNT+1)); }
-fail() { print -u2 "[FAIL] $1"; exit 1; }
 
 produce_many_lines() { repeat 20000 print 'first'; }
 [[ "$(first_line produce_many_lines)" == first ]] || fail 'first_line 大输出失败'

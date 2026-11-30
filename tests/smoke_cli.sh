@@ -2,6 +2,7 @@
 # filepath: tests/smoke_cli.sh
 
 set -euo pipefail
+source "${0:A:h}/lib/guard.sh"
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
@@ -11,18 +12,6 @@ trap 'rm -rf "$TMP_ROOT"' EXIT
 
 export MACOS_SCRIPTS_LOG_DIR="$TMP_ROOT/logs"
 export MACOS_SCRIPTS_CONFIG_DIR="$TMP_ROOT/config"
-
-PASS_COUNT=0
-
-pass() {
-  printf '[PASS] %s\n' "$1"
-  PASS_COUNT=$((PASS_COUNT + 1))
-}
-
-fail() {
-  printf '[FAIL] %s\n' "$1" >&2
-  exit 1
-}
 
 run_expect_success_contains() {
   local name="$1"

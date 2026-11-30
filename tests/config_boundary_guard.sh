@@ -1,11 +1,11 @@
 #!/bin/zsh
 # filepath: tests/config_boundary_guard.sh
 set -euo pipefail
+source "${0:A:h}/lib/guard.sh"
 ROOT="${0:A:h:h}"
 source "$ROOT/packages/zsh-kit/lib/config_writer.sh"
 SANDBOX="$(mktemp -d "${TMPDIR:-/tmp}/config-boundary.XXXXXXXX")"
 trap 'chmod -R u+rwX "$SANDBOX"; rm -rf "$SANDBOX"' EXIT
-fail() { print -u2 -- "FAIL: $*"; exit 1; }
 mkdir "$SANDBOX/real directory"
 ln -s "$SANDBOX/real directory" "$SANDBOX/parent link"
 target="$SANDBOX/parent link/配置 file"

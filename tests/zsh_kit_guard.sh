@@ -1,10 +1,10 @@
 #!/bin/zsh
 # filepath: tests/zsh_kit_guard.sh
 set -euo pipefail
+source "${0:A:h}/lib/guard.sh"
 ROOT="${0:A:h:h}"
 SANDBOX="$(mktemp -d "${TMPDIR:-/tmp}/kit distribution.XXXXXXXX")"
 trap 'rm -rf "$SANDBOX"' EXIT
-fail() { print -u2 -- "FAIL: $*"; exit 1; }
 cp -R "$ROOT/packages/zsh-kit" "$SANDBOX/independent kit"
 /bin/zsh "$SANDBOX/independent kit/tests/contract.sh"
 tool="$ROOT/tools/vendor_zsh_kit.sh"
