@@ -5,6 +5,13 @@ on:
     branches: [main]
   pull_request:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
 defaults:
   run:
     shell: /bin/zsh -euo pipefail {0}
@@ -22,24 +29,38 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Full sandbox regression
-        run: zsh tests/run_all.sh --report "$RUNNER_TEMP/validation-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
-
-      - uses: actions/upload-artifact@v4
-        if: always()
+      - uses: ./.github/actions/run-regression
         with:
-          name: validation-${{ matrix.runner }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/validation-${{ github.run_id }}-${{ github.run_attempt }}
+          report-prefix: validation
+          artifact-name: validation-${{ matrix.runner }}-${{ github.run_attempt }}
+
+  docs:
+    name: Documentation checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Ensure zsh
+        shell: bash
+        run: command -v zsh >/dev/null 2>&1 || { sudo apt-get update && sudo apt-get install -y zsh; }
+
+      - name: Docs guard
+        run: zsh tests/docs_guard.sh
 
   shell-checks:
     name: Shell checks (macOS)
-    needs: test
+    needs: [test, docs]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - name: Require every macOS matrix job to pass
+      - name: Require every check to pass
         shell: bash
         env:
           TEST_RESULT: ${{ needs.test.result }}
-        run: test "$TEST_RESULT" = success
+          DOCS_RESULT: ${{ needs.docs.result }}
+        run: |
+          test "$TEST_RESULT" = success
+          test "$DOCS_RESULT" = success

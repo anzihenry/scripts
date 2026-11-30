@@ -1,0 +1,32 @@
+name: Run sandbox regression
+description: Run the full sandbox regression and upload the validation report.
+
+inputs:
+  report-prefix:
+    description: Prefix for the report directory under RUNNER_TEMP.
+    required: true
+  artifact-name:
+    description: Name of the uploaded report artifact.
+    required: true
+  jobs:
+    description: Number of guards to run in parallel.
+    required: false
+    default: "4"
+
+runs:
+  using: composite
+  steps:
+    - name: Full sandbox regression
+      shell: /bin/zsh -euo pipefail {0}
+      env:
+        REPORT_PREFIX: ${{ inputs.report-prefix }}
+        JOBS: ${{ inputs.jobs }}
+      run: |
+        zsh tests/run_all.sh --report "$RUNNER_TEMP/$REPORT_PREFIX-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" --keep-going --jobs "$JOBS"
+
+    - name: Upload validation report
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ inputs.artifact-name }}
+        path: ${{ runner.temp }}/${{ inputs.report-prefix }}-${{ github.run_id }}-${{ github.run_attempt }}

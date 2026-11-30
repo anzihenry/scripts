@@ -1,9 +1,14 @@
 name: Platform compatibility evidence
 on:
   workflow_dispatch:
+
+permissions:
+  contents: read
+
 defaults:
   run:
     shell: /bin/zsh -euo pipefail {0}
+
 jobs:
   verify:
     strategy:
@@ -17,9 +22,8 @@ jobs:
       TEST_EXPECT_ARCH: ${{ matrix.arch }}
     steps:
       - uses: actions/checkout@v5
-      - run: zsh tests/run_all.sh --report "$RUNNER_TEMP/platform-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
-      - uses: actions/upload-artifact@v4
-        if: always()
+
+      - uses: ./.github/actions/run-regression
         with:
-          name: platform-${{ matrix.name }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/platform-${{ github.run_id }}-${{ github.run_attempt }}
+          report-prefix: platform
+          artifact-name: platform-${{ matrix.name }}-${{ github.run_attempt }}
