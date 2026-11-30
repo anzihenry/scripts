@@ -2,7 +2,7 @@
 title: 开发与验证
 status: current
 owner: project-maintainers
-updated: 2026-10-22
+updated: 2026-11-30
 ---
 
 # 开发与验证
@@ -23,14 +23,14 @@ updated: 2026-10-22
 zsh tests/run_all.sh --report "/tmp/macos-scripts-validation-$(date +%Y%m%d-%H%M%S)"
 ```
 
-报告目录必须不存在。入口依次执行环境检查、Bootstrap 同步、语法/lint、smoke、全部 guard、E2E；失败停止并保留逐套日志、环境身份及退出码。`TEST_EXPECT_OS_MAJOR=14` 和 `TEST_EXPECT_ARCH=arm64` 可用于校验指定测试机身份。最低版本/架构矩阵和真实安装验收见 [平台验证](../engineering/platform-validation.md)。
+报告目录必须不存在。入口依次执行环境检查、Bootstrap 同步、lint、smoke、自动发现的全部 guard、E2E，并保留逐套日志、环境身份及退出码。默认首次失败即停止；`--keep-going` 在失败后继续执行并汇总全部结果，`--jobs 4` 可并行运行相互隔离的 guard（CI 与发布门禁使用 `--keep-going`）。`--list` 仅列出将执行的检查。`TEST_EXPECT_OS_MAJOR=14` 和 `TEST_EXPECT_ARCH=arm64` 可用于校验指定测试机身份。最低版本/架构矩阵和真实安装验收见 [平台验证](../engineering/platform-validation.md)。
 
 需要定位问题时，按以下顺序选择单项验证：
 
 ```bash
 zsh lint/sync_bootstrap.sh --check # Bootstrap 内嵌代码一致性
-zsh tests/syntax_guard.sh        # ① 语法：统一 #!/bin/zsh 与 zsh -n
-./lint/lint_shell.sh             # ② 检查：Zsh shebang 与语法（同一检查入口）
+./lint/lint_shell.sh             # ① 检查：Zsh shebang 与语法（syntax_guard.sh 为兼容别名）
+zsh tests/docs_guard.sh          # ② 文档：链接、元信息、双语配对与索引可达性
 ./tests/smoke_cli.sh             # ③ CLI：关键成功/失败路径
 zsh tests/e2e/run_all.sh         # ④ 进程级：沙箱 + 命令桩 E2E（5 用例）
 ```
@@ -40,6 +40,7 @@ zsh tests/e2e/run_all.sh         # ④ 进程级：沙箱 + 命令桩 E2E（5 �
 函数级 guard 测试（zsh 运行，与 CI 的 guard 步骤一致）：
 
 ```bash
+zsh tests/docs_guard.sh              # 文档相对链接、front matter、双语配对与索引可达性
 zsh tests/bootstrap_guard.sh          # bootstrap 双入口：root 保护、架构、运行锁/并发/中断、PTY 确认、CLT、Homebrew 换源/dry-run
 zsh tests/cli_dispatch_guard.sh       # CLI 分发路由
 zsh tests/cli_validators_guard.sh     # CLI 参数校验
@@ -63,6 +64,8 @@ zsh tests/homebrew_recovery_guard.sh # SIGKILL 后恢复、后续编辑、损坏
 zsh tests/ssh_runtime_guard.sh       # forge 响应、原始错误码与严格主机信任策略
 zsh tests/config_boundary_guard.sh   # 内容/权限/链接边界，安装布局不依赖发布工具
 ```
+
+> guard 由 `tests/run_all.sh` 自动发现（`tests/*_guard.sh`），新增文件无需修改入口；`syntax_guard.sh` 是 lint 的兼容别名，不重复执行。
 
 > 查询回归覆盖 CLI/独立脚本帮助、CLI 版本、独立管道入口，以及新目录、不可写路径和已有日志/锁；命令桩验证不触发系统/网络检查、目录创建、日志轮转或锁修改。
 
