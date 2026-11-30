@@ -56,6 +56,25 @@ run_expect_failure_contains() {
   pass "$name"
 }
 
+# --dry-run 仍会调用 brew outdated/list/info 校验 Cask；离线、缓存不可写
+# 或元数据异常时会失败并让维护流程返回非零。检测到这种情况就跳过该用例，
+# Cask 逻辑本身由 maintain_runtime_guard 的命令桩覆盖。
+maintain_brew_dry_run_ready() {
+  local output cask prefix
+  prefix="$(brew --prefix 2>/dev/null)" || return 1
+  [[ -n "$prefix" && -d "$prefix" ]] || return 1
+  output="$(brew outdated --cask --greedy 2>/dev/null)" || return 1
+  [[ -z "$output" ]] && return 0
+  for cask in "${(@f)output}"; do
+    cask="${cask%%[[:space:]]*}"
+    cask="${(L)cask}"
+    [[ -n "$cask" ]] || continue
+    brew list --cask "$cask" >/dev/null 2>&1 || continue
+    brew info --cask "$cask" >/dev/null 2>&1 || return 1
+  done
+  return 0
+}
+
 main() {
   cd "$REPO_ROOT"
 
@@ -80,14 +99,16 @@ main() {
     zsh bin/macos-scripts help maintain installer
 
   # maintain brew --dry-run 会真实执行脚本并校验 brew 存在；
-  # 本机未安装 brew 时跳过该用例，避免最小回归依赖外部命令。
-  if command -v brew > /dev/null 2>&1; then
+  # 未安装 brew 或元数据不可用时跳过，避免最小回归依赖外部状态。
+  if ! command -v brew > /dev/null 2>&1; then
+    printf '[SKIP] Maintain brew dry-run（本机未安装 brew）\n'
+  elif ! maintain_brew_dry_run_ready; then
+    printf '[SKIP] Maintain brew dry-run（Homebrew 元数据或缓存不可用；Cask 逻辑由 maintain_runtime_guard 覆盖）\n'
+  else
     run_expect_success_contains \
       "Maintain brew dry-run" \
       "Homebrew 维护完成" \
       zsh bin/macos-scripts maintain brew --dry-run
-  else
-    printf '[SKIP] Maintain brew dry-run（本机未安装 brew）\n'
   fi
 
   run_expect_failure_contains \
