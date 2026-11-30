@@ -14,11 +14,8 @@ error() {
   printf 'ERROR:%s\n' "$*" >&2
 }
 
-# shellcheck disable=SC1091
 source "$REPO_ROOT/bin/lib/help.sh"
-# shellcheck disable=SC1091
 source "$REPO_ROOT/bin/lib/cli_runtime.sh"
-# shellcheck disable=SC1091
 source "$REPO_ROOT/bin/lib/validators.sh"
 source "$REPO_ROOT/tools/release/lib/validators_release.sh"
 source "$REPO_ROOT/tools/release/lib/help_release.sh"

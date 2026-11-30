@@ -25,16 +25,11 @@ if [[ -z "${SCRIPT_NAME:-}" ]]; then
 fi
 
 # ==== 日志与颜色：集成 utils.sh（自动加载 colors.sh 并提供 fallback）====
-# shellcheck disable=SC1090
 source "$SCRIPT_DIR/../lib/colors.sh"
 source "$SCRIPT_DIR/../lib/utils.sh"
-# shellcheck disable=SC1090
 source "$SCRIPT_DIR/lib/macos_installer_args.sh"
-# shellcheck disable=SC1090
 source "$SCRIPT_DIR/lib/macos_installer_commands.sh"
-# shellcheck disable=SC1090
 source "$SCRIPT_DIR/lib/macos_installer_flow.sh"
-# shellcheck disable=SC1090
 source "$SCRIPT_DIR/lib/macos_installer_utils.sh"
 
 die() { log_fatal "$@"; }

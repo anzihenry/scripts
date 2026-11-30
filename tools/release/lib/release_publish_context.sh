@@ -3,9 +3,7 @@
 
 # 本文件是被 source 的共享状态模块：变量在此初始化，
 # 由 release_publish_args.sh 赋值、release_publish_flow.sh 消费。
-# 静态分析无法跨文件追踪这些变量（在本文件看似未使用），
-# 因此文件级禁用 SC2034 以消除误报。
-# shellcheck disable=SC2034
+# 静态分析无法跨文件追踪这些变量（在本文件看似未使用）。
 initialize_release_publish_context() {
 
   REPO_SLUG="anzihenry/scripts"

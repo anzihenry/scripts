@@ -37,16 +37,11 @@ validate_release_verify_args() { return 0; }
 normalize_release_tag() { printf 'v%s' "${1#v}"; }
 infer_release_notes_file() { printf 'docs/releases/%s/README.md' "${1#v}"; }
 
-# shellcheck disable=SC1091
 source "$REPO_ROOT/bin/lib/cli_runtime.sh"
-# shellcheck disable=SC1091
 source "$REPO_ROOT/bin/lib/cli_forward_args.sh"
-# shellcheck disable=SC1091
 source "$REPO_ROOT/tools/release/lib/cli_dispatch_release.sh"
 source "$REPO_ROOT/tools/release/lib/forward_args.sh"
-# shellcheck disable=SC1091
 source "$REPO_ROOT/bin/lib/cli_dispatch_setup.sh"
-# shellcheck disable=SC1091
 source "$REPO_ROOT/bin/lib/cli_dispatch_maintain.sh"
 
 RUN_ZSH_SCRIPT_PATH=""

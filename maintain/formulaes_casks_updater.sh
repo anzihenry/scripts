@@ -7,15 +7,10 @@ set -o pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 source "$SCRIPT_DIR/../lib/colors.sh"
-# shellcheck disable=SC1091
 source "$SCRIPT_DIR/../lib/utils.sh"
-# shellcheck disable=SC1091
 source "$SCRIPT_DIR/lib/brew_updater_args.sh"
-# shellcheck disable=SC1091
 source "$SCRIPT_DIR/lib/brew_updater_casks.sh"
-# shellcheck disable=SC1091
 source "$SCRIPT_DIR/../lib/command_runtime.sh"
-# shellcheck disable=SC1091
 source "$SCRIPT_DIR/lib/brew_updater_runtime.sh"
 
 usage() {

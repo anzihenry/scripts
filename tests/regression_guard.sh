@@ -23,7 +23,6 @@ test_log_functions_write_stderr() {
   # 不依赖 colors.sh 的 TTY 检测：显式固定为无颜色输出
   NO_COLOR=true
   FORCE_COLOR=false
-  # shellcheck disable=SC1091
   source "$REPO_ROOT/lib/colors.sh"
 
   stdout_file="$(mktemp "${TMPDIR:-/tmp}/regression-stdout.XXXXXX")"
@@ -76,16 +75,13 @@ test_setup_precheck_success_path() {
     check_network_reachability() { return 0; }
     require_command() { return 0; }
 
-    # shellcheck disable=SC1091
     source "$REPO_ROOT/lib/colors.sh"
-    # shellcheck disable=SC1091
     source "$REPO_ROOT/lib/utils.sh"
     require_supported_macos() { return 0; }
     # 日志写入沙箱，避免污染仓库或真实 HOME
     SETUP_LOG_FILE="$sandbox/logs/setup.log"
     prepare_log_file_path() { printf '%s' "$SETUP_LOG_FILE"; }
     enable_log_capture() { return 0; }
-    # shellcheck disable=SC1091
     source "$REPO_ROOT/setup/lib/setup_runtime.sh"
 
     initialize_setup_context
@@ -110,11 +106,8 @@ test_setup_scripts_no_unbound_vars() {
   local rc=0
   (
     set -euo pipefail
-    # shellcheck disable=SC1091
     source "$REPO_ROOT/lib/colors.sh"
-    # shellcheck disable=SC1091
     source "$REPO_ROOT/lib/utils.sh"
-    # shellcheck disable=SC1091
     source "$REPO_ROOT/setup/lib/setup_postcheck.sh"
 
     print_header() { :; }
@@ -141,11 +134,8 @@ test_installer_stale_lock_takeover() {
   SCRIPT_NAME="regression_guard_$$"
   INSTALLER_LOCK_DIRS=()
 
-  # shellcheck disable=SC1091
   source "$REPO_ROOT/lib/colors.sh"
-  # shellcheck disable=SC1091
   source "$REPO_ROOT/maintain/lib/macos_installer_utils.sh"
-  # shellcheck disable=SC1091
   source "$REPO_ROOT/maintain/lib/macos_installer_flow.sh"
 
   die() { log_fatal "$@"; }
@@ -191,11 +181,9 @@ test_release_status_three_states() {
     chmod +x "$dir/gh"
   }
 
-  # shellcheck disable=SC1091
   source "$REPO_ROOT/lib/colors.sh"
   TAG="v9.9.9"
   REPO_SLUG="anzihenry/scripts"
-  # shellcheck disable=SC1091
   source "$REPO_ROOT/tools/release/lib/release_publish_flow.sh"
 
   local ghdir rc
@@ -657,7 +645,6 @@ SHIM
 }
 
 test_first_line_helper() {
-  # shellcheck disable=SC1091
   source "$REPO_ROOT/lib/utils.sh"
 
   multi_line_output() {

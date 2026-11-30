@@ -26,7 +26,6 @@ log_time_end() { printf 'TIME_END:%s|%s|%s\n' "$1" "$2" "${3:-ok}"; }
 require_command() { return 0; }
 sanitize_key() { printf '%s' "$1"; }
 
-# shellcheck disable=SC1091
 source "$REPO_ROOT/maintain/lib/macos_installer_flow.sh"
 
 test_should_skip_installer_download() {
@@ -150,7 +149,6 @@ test_detect_volume_installer_app_real_fs() {
   # 验证 detect_volume_installer_app 能真实扫描到（非 mock）。
   # 重新加载 macos_installer_utils.sh 的真实实现，
   # 避免此前测试对 find_installer_app 等的 mock 残留。
-  # shellcheck disable=SC1091
   source "$REPO_ROOT/maintain/lib/macos_installer_utils.sh"
 
   local vol_root

@@ -317,7 +317,6 @@ ml_start_capture "$BOOTSTRAP_LOG_FILE" || {
 # REPO_ROOT 不可用且仓库文件不存在。此时必须自包含运行：
 # 定义本脚本用到的全部日志函数与工具函数 fallback。
 if [[ -f "$REPO_ROOT/lib/utils.sh" ]]; then
-  # shellcheck disable=SC1091
   source "$REPO_ROOT/lib/utils.sh"
 else
   # ---- 日志函数 fallback（与 lib/colors.sh 输出风格保持一致）----
@@ -460,7 +459,6 @@ require_supported_macos() {
 fi
 
 if [[ -f "$REPO_ROOT/setup/lib/homebrew_config.sh" ]]; then
-  # shellcheck disable=SC1091
   source "$REPO_ROOT/setup/lib/homebrew_config.sh"
 else
   # 防御性 fallback：仅当 lib/utils.sh 未提供 resolve_homebrew_bin 时定义

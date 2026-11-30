@@ -19,7 +19,6 @@ bh_reset_summary() { :; }
 bh_print_summary() { printf 'SUMMARY:%s\n' "$1"; }
 bh_install_packages() { return 0; }
 
-# shellcheck disable=SC1091
 source "$REPO_ROOT/setup/lib/setup_runtime.sh"
 
 test_initialize_setup_context_prefers_config_dir() {
@@ -59,7 +58,6 @@ test_run_setup_workflow_order() {
 
 test_precheck_runs_expected_phases() {
   # 恢复真实实现，避免被前一个 workflow 顺序测试里的 stub 覆盖。
-  # shellcheck disable=SC1091
   source "$REPO_ROOT/setup/lib/setup_runtime.sh"
 
   local calls=()
@@ -76,7 +74,6 @@ test_precheck_runs_expected_phases() {
 
 test_install_core_software_reports_failure() {
   # 恢复真实实现，避免被前一个 workflow 顺序测试里的 stub 覆盖。
-  # shellcheck disable=SC1091
   source "$REPO_ROOT/setup/lib/setup_runtime.sh"
 
   local temp_root=""
