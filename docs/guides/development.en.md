@@ -2,7 +2,7 @@
 title: Development and validation
 status: current
 owner: project-maintainers
-updated: 2026-10-22
+updated: 2026-11-30
 ---
 
 # Development and validation
@@ -19,14 +19,22 @@ Repository scripts, tests, and stubs use `#!/bin/zsh`. ShellCheck/shfmt do not s
 
 This guide is the single maintained source for test commands; other documents link here. The Chinese version is authoritative and this English version mirrors it.
 
-Run tests from faster checks to slower suites; CI runs them on pushes and pull requests:
+Full validation runs through one entry point (CI and the release gate call the same script):
 
 ```bash
-zsh lint/sync_bootstrap.sh --check # Bootstrap 内嵌代码一致性
-zsh tests/syntax_guard.sh        # ① 语法：统一 #!/bin/zsh 与 zsh -n
-./lint/lint_shell.sh             # ② 检查：Zsh shebang 与语法（同一检查入口）
-./tests/smoke_cli.sh             # ③ CLI：关键成功/失败路径
-zsh tests/e2e/run_all.sh         # ④ 进程级：沙箱 + 命令桩 E2E（5 用例）
+zsh tests/run_all.sh --report "/tmp/macos-scripts-validation-$(date +%Y%m%d-%H%M%S)"
+```
+
+The report directory must not exist. The runner executes environment checks, Bootstrap sync, lint, smoke, every auto-discovered guard, and E2E, keeping per-suite logs, environment identity, and exit codes. It stops at the first failure by default; `--keep-going` continues and summarises all results, and `--jobs 4` runs isolated guards in parallel (CI and the release gate use `--keep-going`). `--list` prints the checks without running them. `TEST_EXPECT_OS_MAJOR=14` and `TEST_EXPECT_ARCH=arm64` verify a specific machine identity; see [platform validation](../engineering/platform-validation.en.md) for the version/architecture matrix and real-install acceptance.
+
+For targeted debugging, run single checks in this order:
+
+```bash
+zsh lint/sync_bootstrap.sh --check # Bootstrap embedded code consistency
+./lint/lint_shell.sh             # ① Check: Zsh shebang and syntax (syntax_guard.sh is a compatibility alias)
+zsh tests/docs_guard.sh          # ② Docs: relative links, metadata, bilingual pairing, index reachability
+./tests/smoke_cli.sh             # ③ CLI: key success/failure paths
+zsh tests/e2e/run_all.sh         # ④ Process-level: sandbox + stub E2E (5 cases)
 ```
 
 Smoke and E2E tests override `MACOS_SCRIPTS_LOG_DIR` and `MACOS_SCRIPTS_CONFIG_DIR` with temporary directories to isolate user files.
@@ -34,19 +42,32 @@ Smoke and E2E tests override `MACOS_SCRIPTS_LOG_DIR` and `MACOS_SCRIPTS_CONFIG_D
 Function guards, matching the CI guard step:
 
 ```bash
-zsh tests/bootstrap_guard.sh          # bootstrap 双入口：root 保护、架构、运行锁/并发/中断、PTY 确认、CLT、Homebrew 换源/dry-run
-zsh tests/cli_dispatch_guard.sh       # CLI 分发路由
-zsh tests/cli_validators_guard.sh     # CLI 参数校验
-zsh tests/version_consistency_guard.sh # VERSION 与各 fallback/Formula 引用一致性
+zsh tests/docs_guard.sh              # Relative links, front matter, bilingual pairing, index reachability
+zsh tests/bootstrap_guard.sh          # Bootstrap entry points: root guard, architecture, run lock/concurrency/interrupt, PTY confirmation, CLT, Homebrew mirror/dry-run
+zsh tests/cli_dispatch_guard.sh       # CLI dispatch routing
+zsh tests/cli_validators_guard.sh     # CLI argument validation
+zsh tests/version_consistency_guard.sh # VERSION consistency across fallbacks and Formula references
 zsh tests/regression_guard.sh         # Fixed-defect regressions: logs, stale locks, release state
-zsh tests/zsh_migration_guard.sh      # Zsh 迁移：交互、数组、安装 helper 与进程隔离
-zsh tests/macos_installer_flow_guard.sh # 安装器流程
-zsh tests/release_publish_guard.sh    # release 发布流程
-zsh tests/setup_runtime_guard.sh      # setup 流程编排
-zsh tests/maintain_runtime_guard.sh   # Homebrew 维护流程
-zsh tests/idempotence_guard.sh       # 重复执行、失败恢复、资源复用与安装器状态
-zsh tests/reliability_guard.sh      # 多进程配置、回滚互斥、信号、错误传播、预览一致性
+zsh tests/zsh_migration_guard.sh      # Zsh migration: interaction, arrays, install helpers, process isolation
+zsh tests/macos_installer_flow_guard.sh # macOS installer flow
+zsh tests/release_publish_guard.sh    # Release publish flow
+zsh tests/setup_runtime_guard.sh      # Setup orchestration
+zsh tests/maintain_runtime_guard.sh   # Homebrew maintenance flow
+zsh tests/idempotence_guard.sh        # Repeat runs, failure recovery, resource reuse, installer state
+zsh tests/reuse_acceptance_guard.sh   # Standalone file-organizer example, recovery, compatibility upgrade
+zsh tests/package_release_guard.sh    # Clean source, offline artifact, manifest header, overwrite refusal
+zsh tests/api_surface_guard.sh        # Public API list, private-call boundaries, old/new consumer behavior
+zsh tests/platform_guard.sh           # Runner identity checks (simulated identity, not real coverage)
+zsh tests/artifact_tools_guard.sh     # Distribution/generation concurrency, real paths, interruption and recovery
+zsh tests/template_guard.sh           # Renamed generation, paths with spaces, offline run, overwrite refusal
+zsh tests/zsh_kit_guard.sh            # Standalone package contract, offline distribution, digests, tamper protection
+zsh tests/reliability_guard.sh        # Multi-process config, rollback exclusion, signals, error propagation, preview consistency
+zsh tests/homebrew_recovery_guard.sh  # SIGKILL recovery, later edits, corrupt backups, unrecorded writes
+zsh tests/ssh_runtime_guard.sh        # Forge responses, raw exit codes, strict host trust policy
+zsh tests/config_boundary_guard.sh    # Content/permission/link boundaries; install layout independent of release tooling
 ```
+
+Guards are auto-discovered by `tests/run_all.sh` (`tests/*_guard.sh`), so adding one does not require editing the entry point; `syntax_guard.sh` is a lint alias and is not run twice.
 
 Query regressions cover CLI and standalone help, CLI versions, piped bootstrap help, fresh directories, unusable paths, and existing logs and locks. Command stubs verify that queries do not check the system or network, create directories, rotate logs, or modify locks.
 

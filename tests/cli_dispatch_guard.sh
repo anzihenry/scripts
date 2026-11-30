@@ -2,16 +2,10 @@
 # filepath: tests/cli_dispatch_guard.sh
 
 set -euo pipefail
+source "${0:A:h}/lib/guard.sh"
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-
-PASS_COUNT=0
-
-pass() { printf '[PASS] %s\n' "$1"; PASS_COUNT=$((PASS_COUNT + 1)); }
-fail() { printf '[FAIL] %s\n' "$1" >&2; exit 1; }
-assert_eq() { [[ "$1" == "$2" ]] || { printf 'expected: %s\nactual:   %s\n' "$2" "$1" >&2; fail "$3"; }; pass "$3"; }
-assert_contains() { [[ "$1" == *"$2"* ]] || { printf 'missing substring: %s\noutput: %s\n' "$2" "$1" >&2; fail "$3"; }; pass "$3"; }
 
 error() { printf 'ERROR:%s\n' "$*" >&2; }
 usage_error() { printf 'USAGE_ERROR:%s|%s\n' "$1" "$2"; return 1; }
@@ -43,16 +37,11 @@ validate_release_verify_args() { return 0; }
 normalize_release_tag() { printf 'v%s' "${1#v}"; }
 infer_release_notes_file() { printf 'docs/releases/%s/README.md' "${1#v}"; }
 
-# shellcheck disable=SC1091
 source "$REPO_ROOT/bin/lib/cli_runtime.sh"
-# shellcheck disable=SC1091
 source "$REPO_ROOT/bin/lib/cli_forward_args.sh"
-# shellcheck disable=SC1091
 source "$REPO_ROOT/tools/release/lib/cli_dispatch_release.sh"
 source "$REPO_ROOT/tools/release/lib/forward_args.sh"
-# shellcheck disable=SC1091
 source "$REPO_ROOT/bin/lib/cli_dispatch_setup.sh"
-# shellcheck disable=SC1091
 source "$REPO_ROOT/bin/lib/cli_dispatch_maintain.sh"
 
 RUN_ZSH_SCRIPT_PATH=""

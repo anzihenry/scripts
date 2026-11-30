@@ -6,6 +6,13 @@
 # - forwarded-arg loaders
 # - reusable dispatch skeletons
 # - generic CLI error/help helpers
+
+# 需要吞掉后续值的选项；与 validators 中的带值选项保持一致。
+# 新增带值选项时只改这一处，has_help_flag 不再维护第二份列表。
+typeset -ga CLI_VALUE_OPTIONS=(
+  -d --domain -t --type --notes-file --target --title --repo --volume
+  --installer-path --version --modules
+)
 run_zsh_script() {
   local relative_path="$1"
   shift
@@ -24,12 +31,8 @@ load_forwarded_args() {
     collected_args+=("$arg")
   done < <("$builder_func" "$@")
 
-  local serialized=""
-  for arg in "${collected_args[@]}"; do
-    serialized+=" ${(qqq)arg}"
-  done
-
-  eval "$target_name=($serialized)"
+  # 用 set -A 按名字写回调用方数组，避免 eval 重新解析参数。
+  set -A "$target_name" "${collected_args[@]}"
 }
 
 run_maintain_installer_action() {
@@ -88,12 +91,13 @@ has_help_flag() {
   # 参数值中的 help/--help 仍是普通值，例如 --title help。
   while (( $# > 0 )); do
     case "$1" in
-      -d|--domain|-t|--type|--notes-file|--target|--title|--repo|--volume|--installer-path|--version|--modules)
-        (( $# >= 2 )) || return 1
-        shift 2
-        ;;
       --) return 1 ;;
       *)
+        if (( ${CLI_VALUE_OPTIONS[(Ie)$1]} )); then
+          (( $# >= 2 )) || return 1
+          shift 2
+          continue
+        fi
         is_help_arg "$1" && return 0
         shift
         ;;

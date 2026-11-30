@@ -6,17 +6,11 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 
-# shellcheck disable=SC1091
 source "$REPO_ROOT/lib/colors.sh"
-# shellcheck disable=SC1091
 source "$REPO_ROOT/lib/utils.sh"
-# shellcheck disable=SC1091
 source "$SCRIPT_DIR/lib/release_publish_context.sh"
-# shellcheck disable=SC1091
 source "$SCRIPT_DIR/lib/release_publish_args.sh"
-# shellcheck disable=SC1091
 source "$REPO_ROOT/lib/command_runtime.sh"
-# shellcheck disable=SC1091
 source "$SCRIPT_DIR/lib/release_publish_flow.sh"
 
 source "$SCRIPT_DIR/lib/validators_release.sh"

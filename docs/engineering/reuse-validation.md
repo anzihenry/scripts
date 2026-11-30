@@ -1,4 +1,13 @@
+---
+title: 公共库与模板验收记录
+status: current
+owner: project-maintainers
+updated: 2026-11-30
+---
+
 # 公共库与模板验收记录
+
+[English](reuse-validation.en.md)
 
 日期：2026-10-23。本机：macOS 27.0.1（26A434），arm64，系统 Zsh 5.9。
 

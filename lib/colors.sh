@@ -101,32 +101,6 @@ log_fatal() {
   exit 1
 }
 
-# ===== 计时工具 =====
-__color_timer_key() {
-  local raw="${1:-default}"
-  # 转换成仅包含字母数字与下划线的大写形式，便于作为变量名
-  echo "${raw//[^A-Za-z0-9]/_}" | tr '[:lower:]' '[:upper:]'
-}
-
-__color_format_duration() {
-  local total="${1:-0}"
-  if ! [[ "$total" =~ ^[0-9]+$ ]]; then
-    echo "${total}s"
-    return 0
-  fi
-
-  local hours=$((total / 3600))
-  local minutes=$(((total % 3600) / 60))
-  local seconds=$((total % 60))
-  local parts=()
-
-  ((hours > 0)) && parts+=("${hours}h")
-  ((minutes > 0)) && parts+=("${minutes}m")
-  parts+=("${seconds}s")
-
-  printf "%s" "${parts[*]}"
-}
-
 source "${${(%):-%x}:A:h}/../packages/zsh-kit/lib/console.sh"
 _ms_timer_log() {
   local level="$1"; shift
@@ -171,13 +145,6 @@ print_header() {
   echo -e "${COLOR_BOLD}${COLOR_CYAN} $title ${COLOR_NC}"
   echo -e "${COLOR_BOLD}${COLOR_CYAN}$(printf "%*s" "$width" "" | tr ' ' "$char")${COLOR_NC}"
   echo
-}
-
-# 分割线
-print_separator() {
-  local char="${1:--}"
-  local width="${2:-60}"
-  echo -e "${COLOR_GRAY}$(printf "%*s" "$width" "" | tr ' ' "$char")${COLOR_NC}"
 }
 
 # 进度指示

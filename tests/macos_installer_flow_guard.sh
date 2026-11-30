@@ -2,47 +2,10 @@
 # filepath: tests/macos_installer_flow_guard.sh
 
 set -euo pipefail
+source "${0:A:h}/lib/guard.sh"
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-
-PASS_COUNT=0
-
-pass() {
-  printf '[PASS] %s\n' "$1"
-  PASS_COUNT=$((PASS_COUNT + 1))
-}
-
-fail() {
-  printf '[FAIL] %s\n' "$1" >&2
-  exit 1
-}
-
-assert_eq() {
-  local actual="$1"
-  local expected="$2"
-  local name="$3"
-
-  if [[ "$actual" != "$expected" ]]; then
-    printf 'expected: %s\nactual:   %s\n' "$expected" "$actual" >&2
-    fail "$name"
-  fi
-
-  pass "$name"
-}
-
-assert_contains() {
-  local haystack="$1"
-  local needle="$2"
-  local name="$3"
-
-  if [[ "$haystack" != *"$needle"* ]]; then
-    printf 'missing substring: %s\noutput: %s\n' "$needle" "$haystack" >&2
-    fail "$name"
-  fi
-
-  pass "$name"
-}
 
 log_info() { printf 'INFO:%s\n' "$*"; }
 log_debug() { printf 'DEBUG:%s\n' "$*"; }
@@ -63,7 +26,6 @@ log_time_end() { printf 'TIME_END:%s|%s|%s\n' "$1" "$2" "${3:-ok}"; }
 require_command() { return 0; }
 sanitize_key() { printf '%s' "$1"; }
 
-# shellcheck disable=SC1091
 source "$REPO_ROOT/maintain/lib/macos_installer_flow.sh"
 
 test_should_skip_installer_download() {
@@ -187,7 +149,6 @@ test_detect_volume_installer_app_real_fs() {
   # 验证 detect_volume_installer_app 能真实扫描到（非 mock）。
   # 重新加载 macos_installer_utils.sh 的真实实现，
   # 避免此前测试对 find_installer_app 等的 mock 残留。
-  # shellcheck disable=SC1091
   source "$REPO_ROOT/maintain/lib/macos_installer_utils.sh"
 
   local vol_root

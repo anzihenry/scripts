@@ -2,10 +2,10 @@
 # filepath: tests/homebrew_recovery_guard.sh
 set -euo pipefail
 unsetopt BG_NICE
+source "${0:A:h}/lib/guard.sh"
 ROOT="${0:A:h:h}"
 SANDBOX="$(mktemp -d "${TMPDIR:-/tmp}/homebrew-recovery.XXXXXXXX")"
 trap 'rm -rf "$SANDBOX"' EXIT
-fail() { print -u2 -- "FAIL: $*"; exit 1; }
 cat > "$SANDBOX/worker.sh" <<'WORKER'
 #!/bin/zsh
 set -euo pipefail

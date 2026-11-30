@@ -2,13 +2,11 @@
 # filepath: tests/zsh_migration_guard.sh
 # 验证 Bash -> Zsh 迁移中语法检查无法发现的运行时差异。
 set -euo pipefail
+source "${0:A:h}/lib/guard.sh"
 
 REPO_ROOT="${0:A:h:h}"
 SANDBOX="$(mktemp -d "${TMPDIR:-/tmp}/zsh-migration.XXXXXX")"
 trap 'rm -rf "$SANDBOX"' EXIT
-PASS_COUNT=0
-pass() { printf '[PASS] %s\n' "$1"; PASS_COUNT=$((PASS_COUNT + 1)); }
-fail() { printf '[FAIL] %s\n' "$1" >&2; exit 1; }
 
 # 交互菜单使用 Zsh 的一基数组，保留原来返回零基选项编号的接口。
 NO_COLOR=true

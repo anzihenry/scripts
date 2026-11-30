@@ -1,4 +1,13 @@
+---
+title: 公共组件可靠性加固
+status: current
+owner: project-maintainers
+updated: 2026-11-30
+---
+
 # 公共组件可靠性加固
+
+[English](hardening.en.md)
 
 按顺序独立提交，每阶段通过对应验证后再继续：
 

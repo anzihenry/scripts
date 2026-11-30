@@ -70,7 +70,7 @@
 ## 工具与命令策略
 - **首选工具**：`codebase`、`edits`、`changes`, `problems`, `terminal`（受限）。
 - **MCP/扩展工具**：仅在项目批准后使用；如需外部依赖，请说明来源与安全影响。
-- **终端命令白名单**：`git status`, `ls`, `cat`, `zsh -n`, `./lint/lint_shell.sh`. 其他命令需逐条确认。
+- **终端命令白名单**：`git status/diff/fetch/pull`、`ls`、`cat`、`zsh -n`、`./lint/lint_shell.sh`、`zsh tests/run_all.sh`、`zsh tests/*_guard.sh`、`zsh tests/e2e/run_all.sh`。破坏性命令（`brew upgrade`、`diskutil`、`sudo` 等）仍需逐条确认。
 - **任务集成**：若存在 `tasks.json`，可运行 `npm run lint` 等任务，执行前需说明原因。
 
 ## 安全与合规

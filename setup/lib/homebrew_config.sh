@@ -1,7 +1,6 @@
 #!/bin/zsh
 # filepath: setup/lib/homebrew_config.sh
 
-# shellcheck disable=SC1091
 source "${${(%):-%x}:A:h}/../../lib/utils.sh"
 source "${${(%):-%x}:A:h}/homebrew_transaction.sh"
 

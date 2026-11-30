@@ -2,6 +2,7 @@
 # filepath: tests/artifact_tools_guard.sh
 set -euo pipefail
 setopt no_bg_nice
+source "${0:A:h}/lib/guard.sh"
 ROOT="${0:A:h:h}"
 main() {
 SANDBOX="$(mktemp -d "${TMPDIR:-/tmp}/artifact-tools.XXXXXXXX")"
@@ -14,7 +15,6 @@ cleanup() {
     rm -rf "$SANDBOX"
 }
 trap cleanup EXIT
-fail() { print -u2 "FAIL: $*"; exit 1; }
 tool="$ROOT/tools/vendor_zsh_kit.sh"
 cp -R "$ROOT/packages/zsh-kit" "$SANDBOX/source"
 source_dir="$SANDBOX/source"; destination="$SANDBOX/vendor/kit"

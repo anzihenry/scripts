@@ -2,7 +2,7 @@
 title: Changelog
 status: current
 owner: project-maintainers
-updated: 2026-10-22
+updated: 2026-11-30
 ---
 
 # Changelog
@@ -14,6 +14,8 @@ Translation of the Chinese primary version. Commands and historical log excerpts
 This index collects historical release descriptions. See [version records](docs/releases/README.en.md) for publication status.
 
 ## Unreleased
+
+- Regression and documentation governance: add a shared guard assertion library and make `run_all` auto-discover guards with `--keep-going`/`--jobs`; add a docs guard for relative links, front matter, bilingual pairing, and index reachability, wired into CI; reuse a composite action in CI with concurrency cancellation; deduplicate the Bootstrap validation region and remove unused helpers and forwarding wrappers.
 
 - Add kernel resource locks, cross-entry configuration coordination, and installer signal exits; fix first_line SIGPIPE and conditional-call error propagation. Share writer/execution components, split SSH responsibilities, add selectable setup modules, write-free previews, stage summaries, and atomic pip batches. Generate bootstrap snippets and add process/signal regressions plus a configurable CI matrix.
 

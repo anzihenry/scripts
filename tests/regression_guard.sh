@@ -11,41 +11,10 @@
 #   6. lib/utils.sh first_line 不引入 | head 的 SIGPIPE 风险
 
 set -euo pipefail
+source "${0:A:h}/lib/guard.sh"
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-
-PASS_COUNT=0
-
-pass() { printf '[PASS] %s\n' "$1"; PASS_COUNT=$((PASS_COUNT + 1)); }
-fail() { printf '[FAIL] %s\n' "$1" >&2; exit 1; }
-
-assert_eq() {
-  local actual="$1" expected="$2" name="$3"
-  [[ "$actual" == "$expected" ]] || {
-    printf 'expected: %s\nactual:   %s\n' "$expected" "$actual" >&2
-    fail "$name"
-  }
-  pass "$name"
-}
-
-assert_contains() {
-  local haystack="$1" needle="$2" name="$3"
-  [[ "$haystack" == *"$needle"* ]] || {
-    printf 'missing substring: %s\noutput: %s\n' "$needle" "$haystack" >&2
-    fail "$name"
-  }
-  pass "$name"
-}
-
-assert_not_contains() {
-  local haystack="$1" needle="$2" name="$3"
-  [[ "$haystack" != *"$needle"* ]] || {
-    printf 'unexpected substring: %s\noutput: %s\n' "$needle" "$haystack" >&2
-    fail "$name"
-  }
-  pass "$name"
-}
 
 # ===== 1. 日志函数必须写 stderr =====
 test_log_functions_write_stderr() {
@@ -54,7 +23,6 @@ test_log_functions_write_stderr() {
   # 不依赖 colors.sh 的 TTY 检测：显式固定为无颜色输出
   NO_COLOR=true
   FORCE_COLOR=false
-  # shellcheck disable=SC1091
   source "$REPO_ROOT/lib/colors.sh"
 
   stdout_file="$(mktemp "${TMPDIR:-/tmp}/regression-stdout.XXXXXX")"
@@ -107,16 +75,13 @@ test_setup_precheck_success_path() {
     check_network_reachability() { return 0; }
     require_command() { return 0; }
 
-    # shellcheck disable=SC1091
     source "$REPO_ROOT/lib/colors.sh"
-    # shellcheck disable=SC1091
     source "$REPO_ROOT/lib/utils.sh"
     require_supported_macos() { return 0; }
     # 日志写入沙箱，避免污染仓库或真实 HOME
     SETUP_LOG_FILE="$sandbox/logs/setup.log"
     prepare_log_file_path() { printf '%s' "$SETUP_LOG_FILE"; }
     enable_log_capture() { return 0; }
-    # shellcheck disable=SC1091
     source "$REPO_ROOT/setup/lib/setup_runtime.sh"
 
     initialize_setup_context
@@ -141,11 +106,8 @@ test_setup_scripts_no_unbound_vars() {
   local rc=0
   (
     set -euo pipefail
-    # shellcheck disable=SC1091
     source "$REPO_ROOT/lib/colors.sh"
-    # shellcheck disable=SC1091
     source "$REPO_ROOT/lib/utils.sh"
-    # shellcheck disable=SC1091
     source "$REPO_ROOT/setup/lib/setup_postcheck.sh"
 
     print_header() { :; }
@@ -172,11 +134,8 @@ test_installer_stale_lock_takeover() {
   SCRIPT_NAME="regression_guard_$$"
   INSTALLER_LOCK_DIRS=()
 
-  # shellcheck disable=SC1091
   source "$REPO_ROOT/lib/colors.sh"
-  # shellcheck disable=SC1091
   source "$REPO_ROOT/maintain/lib/macos_installer_utils.sh"
-  # shellcheck disable=SC1091
   source "$REPO_ROOT/maintain/lib/macos_installer_flow.sh"
 
   die() { log_fatal "$@"; }
@@ -222,11 +181,9 @@ test_release_status_three_states() {
     chmod +x "$dir/gh"
   }
 
-  # shellcheck disable=SC1091
   source "$REPO_ROOT/lib/colors.sh"
   TAG="v9.9.9"
   REPO_SLUG="anzihenry/scripts"
-  # shellcheck disable=SC1091
   source "$REPO_ROOT/tools/release/lib/release_publish_flow.sh"
 
   local ghdir rc
@@ -436,8 +393,13 @@ test_log_rotation() {
   [[ "$rc" -ne 0 && ! -e "$sandbox/invalid.log" ]] || fail "非法轮转参数应在写入前失败"
   pass "非法轮转参数在写入前失败"
 
+  awk '/^# BEGIN VALIDATION$/ { active=1; next } /^# END VALIDATION$/ { exit } active { print }' "$REPO_ROOT/bootstrap/install.sh" > "$sandbox/embedded-validation"
+  sed '1,2d' "$REPO_ROOT/packages/zsh-kit/lib/validation.sh" > "$sandbox/shared-validation"
+  cmp -s "$sandbox/embedded-validation" "$sandbox/shared-validation" || fail "独立 bootstrap 校验实现与公共库不同步"
+  pass "独立 bootstrap 与公共校验实现保持一致"
+
   awk '/^# BEGIN STANDALONE LOGGING$/ { active=1; next } /^# END STANDALONE LOGGING$/ { exit } active { print }' "$REPO_ROOT/bootstrap/install.sh" > "$sandbox/embedded"
-  { sed '1,2d' "$REPO_ROOT/packages/zsh-kit/lib/validation.sh"; sed '1,2d; /^source /d' "$REPO_ROOT/packages/zsh-kit/lib/logging.sh"; sed -n '/# BEGIN APP ADAPTER/,/# END APP ADAPTER/p' "$REPO_ROOT/lib/logging.sh"; } > "$sandbox/shared"
+  { sed '1,2d; /^source /d' "$REPO_ROOT/packages/zsh-kit/lib/logging.sh"; sed -n '/# BEGIN APP ADAPTER/,/# END APP ADAPTER/p' "$REPO_ROOT/lib/logging.sh"; } > "$sandbox/shared"
   cmp -s "$sandbox/embedded" "$sandbox/shared" || fail "独立 bootstrap 日志实现与公共库不同步"
   pass "独立 bootstrap 与公共轮转实现保持一致"
   rm -rf "$sandbox"
@@ -683,7 +645,6 @@ SHIM
 }
 
 test_first_line_helper() {
-  # shellcheck disable=SC1091
   source "$REPO_ROOT/lib/utils.sh"
 
   multi_line_output() {

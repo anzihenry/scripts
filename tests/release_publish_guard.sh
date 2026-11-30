@@ -2,47 +2,10 @@
 # filepath: tests/release_publish_guard.sh
 
 set -euo pipefail
+source "${0:A:h}/lib/guard.sh"
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-
-PASS_COUNT=0
-
-pass() {
-  printf '[PASS] %s\n' "$1"
-  PASS_COUNT=$((PASS_COUNT + 1))
-}
-
-fail() {
-  printf '[FAIL] %s\n' "$1" >&2
-  exit 1
-}
-
-assert_eq() {
-  local actual="$1"
-  local expected="$2"
-  local name="$3"
-
-  if [[ "$actual" != "$expected" ]]; then
-    printf 'expected: %s\nactual:   %s\n' "$expected" "$actual" >&2
-    fail "$name"
-  fi
-
-  pass "$name"
-}
-
-assert_contains() {
-  local haystack="$1"
-  local needle="$2"
-  local name="$3"
-
-  if [[ "$haystack" != *"$needle"* ]]; then
-    printf 'missing substring: %s\noutput: %s\n' "$needle" "$haystack" >&2
-    fail "$name"
-  fi
-
-  pass "$name"
-}
 
 info() { printf 'INFO:%s\n' "$*"; }
 warning() { printf 'WARN:%s\n' "$*"; }
@@ -50,7 +13,6 @@ error() { printf 'ERROR:%s\n' "$*" >&2; }
 success() { printf 'SUCCESS:%s\n' "$*"; }
 print_header() { printf 'HEADER:%s\n' "$1"; }
 
-# shellcheck disable=SC1091
 source "$REPO_ROOT/tools/release/lib/release_publish_flow.sh"
 
 test_confirm_publish_short_circuit() {

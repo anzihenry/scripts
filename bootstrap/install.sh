@@ -110,7 +110,7 @@ fi
 if [[ -r "$REPO_ROOT/lib/logging.sh" ]]; then
   source "$REPO_ROOT/lib/logging.sh"
 else
-# BEGIN STANDALONE LOGGING
+# BEGIN VALIDATION
 # Pure validation: no filesystem access, logging callbacks or global mutation.
 _sk_argument_error() { printf '参数无效: %s\n' "$*" >&2; return 2; }
 _sk_bool() { [[ "$1" == true || "$1" == false ]] || _sk_argument_error '布尔值必须为 true 或 false'; }
@@ -121,6 +121,9 @@ _sk_uint() {
     (( 10#$1 >= $2 && 10#$1 <= $3 )) || _sk_argument_error "整数范围为 $2–$3"
 }
 _sk_mode() { [[ -z "$1" || ( ${#1} -ge 3 && ${#1} -le 4 && "$1" != *[^0-7]* ) ]] || _sk_argument_error '权限必须为三或四位八进制数字'; }
+# END VALIDATION
+
+# BEGIN STANDALONE LOGGING
 # 有界日志：按字节轮转，归档清理；系统文件锁协调多个写入进程。
 
 _sk_log_policy() {
@@ -314,7 +317,6 @@ ml_start_capture "$BOOTSTRAP_LOG_FILE" || {
 # REPO_ROOT 不可用且仓库文件不存在。此时必须自包含运行：
 # 定义本脚本用到的全部日志函数与工具函数 fallback。
 if [[ -f "$REPO_ROOT/lib/utils.sh" ]]; then
-  # shellcheck disable=SC1091
   source "$REPO_ROOT/lib/utils.sh"
 else
   # ---- 日志函数 fallback（与 lib/colors.sh 输出风格保持一致）----
@@ -457,7 +459,6 @@ require_supported_macos() {
 fi
 
 if [[ -f "$REPO_ROOT/setup/lib/homebrew_config.sh" ]]; then
-  # shellcheck disable=SC1091
   source "$REPO_ROOT/setup/lib/homebrew_config.sh"
 else
   # 防御性 fallback：仅当 lib/utils.sh 未提供 resolve_homebrew_bin 时定义
@@ -494,16 +495,6 @@ if [[ -r "$REPO_ROOT/lib/resource_lock.sh" ]]; then
   source "$REPO_ROOT/lib/resource_lock.sh"
 else
 # BEGIN RESOURCE LOCK
-# Pure validation: no filesystem access, logging callbacks or global mutation.
-_sk_argument_error() { printf '参数无效: %s\n' "$*" >&2; return 2; }
-_sk_bool() { [[ "$1" == true || "$1" == false ]] || _sk_argument_error '布尔值必须为 true 或 false'; }
-_sk_required() { [[ -n "$1" ]] || _sk_argument_error '必填值不能为空'; }
-_sk_line() { [[ -n "$1" && "$1" != *$'\n'* && "$1" != *$'\r'* ]] || _sk_argument_error '名称必须是非空单行文本'; }
-_sk_uint() {
-    [[ "$1" == <-> && ${#1} -le 10 ]] || { _sk_argument_error '必须为十进制整数'; return 2; }
-    (( 10#$1 >= $2 && 10#$1 <= $3 )) || _sk_argument_error "整数范围为 $2–$3"
-}
-_sk_mode() { [[ -z "$1" || ( ${#1} -ge 3 && ${#1} -le 4 && "$1" != *[^0-7]* ) ]] || _sk_argument_error '权限必须为三或四位八进制数字'; }
 sk_log() {
     (( $# >= 2 )) || return 2
     case "$1" in info|warning|warn|error|success|ok|debug) ;; *) return 2 ;; esac

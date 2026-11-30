@@ -2,6 +2,7 @@
 # filepath: tests/idempotence_guard.sh
 # 真实临时文件、临时密钥和本地 Git 仓库；外部网络/磁盘操作均用桩。
 set -euo pipefail
+source "${0:A:h}/lib/guard.sh"
 ROOT="${0:A:h:h}"
 SANDBOX="$(mktemp -d "${TMPDIR:-/tmp}/macos-scripts-idempotence.XXXXXXXX")"
 trap 'rm -rf "$SANDBOX"' EXIT
@@ -10,9 +11,6 @@ mkdir -p "$HOME" "$SANDBOX/bin"
 source "$ROOT/lib/colors.sh"
 source "$ROOT/lib/utils.sh"
 source "$ROOT/lib/config_writer.sh"
-PASS_COUNT=0
-pass() { print "[PASS] $1"; PASS_COUNT=$((PASS_COUNT+1)); }
-fail() { print -u2 "[FAIL] $1"; exit 1; }
 
 # 配置稳定、位置不变、标记损坏拒绝、符号链接保留。
 config="$HOME/.zshrc"

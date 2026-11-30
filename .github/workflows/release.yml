@@ -41,14 +41,10 @@ jobs:
           [[ "$(git rev-parse HEAD)" == "$(git rev-parse "refs/tags/$RELEASE_TAG^{commit}")" ]]
           [[ "$(cat VERSION)" == "${RELEASE_TAG#v}" ]]
 
-      - name: Full sandbox regression
-        run: zsh tests/run_all.sh --report "$RUNNER_TEMP/release-validation-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
-
-      - uses: actions/upload-artifact@v4
-        if: always()
+      - uses: ./.github/actions/run-regression
         with:
-          name: release-sandbox-validation
-          path: ${{ runner.temp }}/release-validation-${{ github.run_id }}-${{ github.run_attempt }}
+          report-prefix: release-validation
+          artifact-name: release-sandbox-validation
 
       - name: Release verify (real gh, non-destructive)
         env:

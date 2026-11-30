@@ -1,4 +1,13 @@
+---
+title: 公共组件与项目模板实施约定
+status: current
+owner: project-maintainers
+updated: 2026-11-30
+---
+
 # 公共组件与项目模板实施约定
+
+[English](reuse-plan.en.md)
 
 目标：让当前项目作为公共库的真实使用方，同时提供可离线复制、独立运行的 macOS Shell 项目模板。支持 macOS 14+ 的系统 `/bin/zsh` 和 BSD 工具；不承诺 Bash/Linux 兼容。
 

@@ -2,47 +2,10 @@
 # filepath: tests/maintain_runtime_guard.sh
 
 set -euo pipefail
+source "${0:A:h}/lib/guard.sh"
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-
-PASS_COUNT=0
-
-pass() {
-  printf '[PASS] %s\n' "$1"
-  PASS_COUNT=$((PASS_COUNT + 1))
-}
-
-fail() {
-  printf '[FAIL] %s\n' "$1" >&2
-  exit 1
-}
-
-assert_eq() {
-  local actual="$1"
-  local expected="$2"
-  local name="$3"
-
-  if [[ "$actual" != "$expected" ]]; then
-    printf 'expected: %s\nactual:   %s\n' "$expected" "$actual" >&2
-    fail "$name"
-  fi
-
-  pass "$name"
-}
-
-assert_contains() {
-  local haystack="$1"
-  local needle="$2"
-  local name="$3"
-
-  if [[ "$haystack" != *"$needle"* ]]; then
-    printf 'missing substring: %s\noutput: %s\n' "$needle" "$haystack" >&2
-    fail "$name"
-  fi
-
-  pass "$name"
-}
 
 info() { printf 'INFO:%s\n' "$*"; }
 warning() { printf 'WARN:%s\n' "$*"; }
@@ -61,13 +24,9 @@ log_fatal() {
 confirm() { return 0; }
 prepare_log_file_path() { printf '%s' "/tmp/$1"; }
 
-# shellcheck disable=SC1091
 source "$REPO_ROOT/lib/command_runtime.sh"
-# shellcheck disable=SC1091
 source "$REPO_ROOT/maintain/lib/brew_updater_args.sh"
-# shellcheck disable=SC1091
 source "$REPO_ROOT/maintain/lib/brew_updater_casks.sh"
-# shellcheck disable=SC1091
 source "$REPO_ROOT/maintain/lib/brew_updater_runtime.sh"
 
 test_command_preview() {
@@ -201,7 +160,6 @@ test_outdated_casks_filters_non_cask_output() {
   # 回归护栏：brew outdated 输出可能混入空行或环境提示。
   # 用假 brew 同时模拟合法 Cask 与提示文本，验证只有已安装 Cask 会被保留。
   # 重新加载真实实现，避免此前测试对 get_outdated_casks 的 mock 残留。
-  # shellcheck disable=SC1091
   source "$REPO_ROOT/maintain/lib/brew_updater_casks.sh"
 
   local fakebin

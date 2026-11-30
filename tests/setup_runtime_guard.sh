@@ -2,37 +2,10 @@
 # filepath: tests/setup_runtime_guard.sh
 
 set -euo pipefail
+source "${0:A:h}/lib/guard.sh"
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-
-PASS_COUNT=0
-
-pass() {
-  printf '[PASS] %s\n' "$1"
-  PASS_COUNT=$((PASS_COUNT + 1))
-}
-
-fail() {
-  printf '[FAIL] %s\n' "$1" >&2
-  exit 1
-}
-
-assert_eq() {
-  local actual="$1"
-  local expected="$2"
-  local name="$3"
-  [[ "$actual" == "$expected" ]] || { printf 'expected: %s\nactual:   %s\n' "$expected" "$actual" >&2; fail "$name"; }
-  pass "$name"
-}
-
-assert_contains() {
-  local haystack="$1"
-  local needle="$2"
-  local name="$3"
-  [[ "$haystack" == *"$needle"* ]] || { printf 'missing substring: %s\noutput: %s\n' "$needle" "$haystack" >&2; fail "$name"; }
-  pass "$name"
-}
 
 info() { printf 'INFO:%s\n' "$*"; }
 warning() { printf 'WARN:%s\n' "$*"; }
@@ -46,7 +19,6 @@ bh_reset_summary() { :; }
 bh_print_summary() { printf 'SUMMARY:%s\n' "$1"; }
 bh_install_packages() { return 0; }
 
-# shellcheck disable=SC1091
 source "$REPO_ROOT/setup/lib/setup_runtime.sh"
 
 test_initialize_setup_context_prefers_config_dir() {
@@ -86,7 +58,6 @@ test_run_setup_workflow_order() {
 
 test_precheck_runs_expected_phases() {
   # 恢复真实实现，避免被前一个 workflow 顺序测试里的 stub 覆盖。
-  # shellcheck disable=SC1091
   source "$REPO_ROOT/setup/lib/setup_runtime.sh"
 
   local calls=()
@@ -103,7 +74,6 @@ test_precheck_runs_expected_phases() {
 
 test_install_core_software_reports_failure() {
   # 恢复真实实现，避免被前一个 workflow 顺序测试里的 stub 覆盖。
-  # shellcheck disable=SC1091
   source "$REPO_ROOT/setup/lib/setup_runtime.sh"
 
   local temp_root=""

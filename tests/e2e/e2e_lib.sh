@@ -10,9 +10,9 @@
 #     用例据此断言“脚本实际执行了什么”，而非只验证不报错。
 
 # 本文件为共享库：大量变量由子脚本/命令桩跨进程消费，文件内看似未使用。
-# shellcheck disable=SC2034
 
 set -euo pipefail
+zmodload zsh/datetime 2>/dev/null || true
 
 E2E_DIR="$(cd "$(dirname "${(%):-%x}")" && pwd)"
 REPO_ROOT="$(cd "$E2E_DIR/../.." && pwd)"
@@ -24,6 +24,7 @@ E2E_CONFIG_DIR=""
 E2E_LOG_DIR=""
 E2E_TRANSCRIPT=""
 E2E_TEST_NAME=""
+E2E_START_TIME=0
 E2E_PASS_COUNT=0
 E2E_FAIL_COUNT=0
 
@@ -34,6 +35,7 @@ E2E_RUN_STATUS=0
 
 e2e_begin() {
   E2E_TEST_NAME="${1:-unnamed}"
+  E2E_START_TIME="${EPOCHREALTIME:-$SECONDS}"
   E2E_TMP_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/macos-scripts-e2e.XXXXXX")"
   E2E_TMP_ROOT="${E2E_TMP_ROOT:A}"
   E2E_HOME="$E2E_TMP_ROOT/home"
@@ -66,6 +68,16 @@ e2e_pass() {
 e2e_fail() {
   printf '[FAIL] %s\n' "$1" >&2
   E2E_FAIL_COUNT=$((E2E_FAIL_COUNT + 1))
+}
+
+e2e_skip() {
+  printf '[SKIP] %s\n' "$1"
+}
+
+# 打印相对 e2e_begin 的累计耗时；用于定位偶发变慢的用例阶段。
+e2e_mark() {
+  local label="$1" now="${EPOCHREALTIME:-$SECONDS}"
+  printf '[MARK] %-36s %8.2fs\n' "$label" "$(( now - E2E_START_TIME ))"
 }
 
 # 执行命令并捕获 stdout+stderr 与退出码（不因失败退出）。

@@ -1,4 +1,13 @@
+---
+title: 平台验证与安装验收
+status: current
+owner: project-maintainers
+updated: 2026-11-30
+---
+
 # 平台验证与安装验收
+
+[English](platform-validation.en.md)
 
 平台支持目标：macOS 14+，arm64 与 x86_64，系统 `/bin/zsh`。目标与验证结果分开记录。
 

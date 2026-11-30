@@ -3,7 +3,6 @@
 # 提供批量安装、重试、失败收集与日志汇总能力，便于在各脚本中复用。
 
 # ===== 日志函数兜底（由 lib/utils.sh 统一提供）=====
-# shellcheck disable=SC1091
 source "${${(%):-%x}:A:h}/../../lib/utils.sh"
 
 # ===== 全局状态 =====
@@ -58,6 +57,55 @@ bh__install_command() {
   "${args[@]}"
 }
 
+# 按是否已安装把安装项分为待安装/已存在两组。
+# 结果通过 set -A 写回调用方命名的数组（zsh 的 typeset -n 在部分 5.9 构建不可用）。
+bh__partition_items() {
+  local type="$1" force="$2" label="$3" to_name="$4" already_name="$5"
+  shift 5
+  local item
+  local -a to=() already=()
+  for item in "$@"; do
+    if [[ "$force" != "true" ]] && bh__is_installed "$type" "$item"; then
+      already+=("$item")
+      BH_SKIPPED_ITEMS+=("$item")
+      log_debug "$label: $item 已安装，跳过"
+    else
+      to+=("$item")
+    fi
+  done
+  set -A "$to_name" "${to[@]}"
+  set -A "$already_name" "${already[@]}"
+}
+
+# 批量安装失败后逐项重试；失败项通过 set -A 写回调用方命名的数组。
+bh__install_individually() {
+  local mode="$1" type="$2" retries="$3" label="$4" failed_name="$5"
+  shift 5
+  local item attempt ret ok
+  local -a failed_items=()
+  for item in "$@"; do
+    if [[ "$mode" != "reinstall" ]] && bh__is_installed "$type" "$item"; then
+      BH_SKIPPED_ITEMS+=("$item")
+      continue
+    fi
+    ok=false
+    for (( attempt = 1; attempt <= retries; attempt++ )); do
+      ret=0
+      bh__install_command "$mode" "$type" "$item" || ret=$?
+      (( ret == 0 )) && { ok=true; break; }
+      warning "$label：$item 第 $attempt/$retries 次安装失败 (状态码 $ret)"
+      sleep 2
+    done
+    if [[ "$ok" == "true" ]]; then
+      BH_INSTALLED_ITEMS+=("$item")
+    else
+      failed_items+=("$item")
+      BH_FAILED_ITEMS+=("$item")
+    fi
+  done
+  set -A "$failed_name" "${failed_items[@]}"
+}
+
 bh_install_packages() {
   local type="formula"
   local dry_run="${BH_DRY_RUN:-false}"
@@ -95,16 +143,7 @@ bh_install_packages() {
 
   local to_install=()
   local already=()
-  local item
-  for item in "${items[@]}"; do
-    if [[ "$force" != "true" ]] && bh__is_installed "$type" "$item"; then
-      already+=("$item")
-      BH_SKIPPED_ITEMS+=("$item")
-      log_debug "$label: $item 已安装，跳过"
-      continue
-    fi
-    to_install+=("$item")
-  done
+  bh__partition_items "$type" "$force" "$label" to_install already "${items[@]}"
 
   if [[ ${#already[@]} -gt 0 ]]; then
     log_info "$label：已存在 ${#already[@]} 项 -> ${already[*]}"
@@ -135,31 +174,7 @@ bh_install_packages() {
 
   warning "$label：批量处理失败，开始逐项安装（重试 ${retries} 次）"
   local failed=()
-  for item in "${to_install[@]}"; do
-    if [[ "$force" != true ]] && bh__is_installed "$type" "$item"; then
-      BH_SKIPPED_ITEMS+=("$item")
-      continue
-    fi
-    local attempt=1
-    local ok=false
-    while (( attempt <= retries )); do
-      local ret=0
-      bh__install_command "$bulk_mode" "$type" "$item" || ret=$?
-      if [[ $ret -eq 0 ]]; then
-        ok=true
-        break
-      fi
-      warning "$label：$item 第 $attempt/$retries 次安装失败 (状态码 $ret)"
-      sleep 2
-      (( attempt++ ))
-    done
-    if $ok; then
-      BH_INSTALLED_ITEMS+=("$item")
-    else
-      failed+=("$item")
-      BH_FAILED_ITEMS+=("$item")
-    fi
-  done
+  bh__install_individually "$bulk_mode" "$type" "$retries" "$label" failed "${to_install[@]}"
 
   if [[ ${#failed[@]} -gt 0 ]]; then
     log_error "$label：以下项目安装失败 -> ${failed[*]}"

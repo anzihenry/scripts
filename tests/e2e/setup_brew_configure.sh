@@ -7,7 +7,6 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-# shellcheck disable=SC1091
 source "$SCRIPT_DIR/e2e_lib.sh"
 
 REAL_GIT="$(command -v git)"
@@ -15,6 +14,7 @@ export REAL_GIT
 e2e_begin "setup-brew-configure"
 
 cd "$REPO_ROOT"
+e2e_mark "开始"
 
 e2e_run_expect_success \
   "setup brew configure dry-run" \
@@ -29,6 +29,7 @@ e2e_assert_file_contains "$E2E_LOG_DIR/homebrew-setup.log" '模式: dry-run' "CL
 
 e2e_assert_not_file "$E2E_HOME/.zshrc" "dry-run 不创建 .zshrc"
 [[ ! -e "$E2E_CONFIG_DIR/backups" ]] && e2e_pass "dry-run 不创建备份或锁" || e2e_fail "dry-run 产生配置备份"
+e2e_mark "dry-run 完成"
 
 # 使用真实临时 Git 仓库验证 remote/config 还原，只拦截联网和故障注入。
 export E2E_BREW_REPO="$E2E_TMP_ROOT/brew_repo"
@@ -93,6 +94,7 @@ SHIM
 chmod +x "$TEST_BIN/"git "$TEST_BIN/"sleep "$TEST_BIN/"sed "$TEST_BIN/"cp "$TEST_BIN/"mv
 export PATH="$TEST_BIN:$PATH"
 export E2E_CONFIG_FAIL_STAGE=none
+e2e_mark "shim 与 fixture 就绪"
 
 prepare_config_fixture() {
   "$REAL_GIT" init -q "$E2E_BREW_REPO"
@@ -142,6 +144,7 @@ cmp -s "$E2E_HOME/.zshrc" "$E2E_TMP_ROOT/stable-zshrc" && e2e_pass "重复配置
 e2e_assert_eq "$(stat -f %i "$E2E_HOME/.zshrc")" "$no_change_inode" "无变化时不替换配置文件"
 e2e_assert_transcript_not_contains 'remote set-url' "无变化时不重写 Git remote"
 e2e_assert_contains "$E2E_RUN_OUTPUT" '跳过备份和写入' "满足目标状态时直接跳过"
+e2e_mark "成功与重复配置"
 
 
 for stage in write-rc brew-remote core-remote verify-brew verify-core interrupt; do
@@ -151,6 +154,7 @@ for stage in write-rc brew-remote core-remote verify-brew verify-core interrupt;
   e2e_assert_contains "$E2E_RUN_OUTPUT" '已恢复本次修改' "$stage: 输出回滚提示"
   assert_config_restored "$stage"
 done
+e2e_mark "阶段故障注入"
 
 backup_dirs=("$E2E_CONFIG_DIR/backups/"homebrew-config.*(N))
 e2e_assert_eq "${#backup_dirs[@]}" 6 "失败或中断保留各次备份"
@@ -163,6 +167,7 @@ for backup_dir in "${backup_dirs[@]}"; do
 done
 backup_dirs=("$E2E_CONFIG_DIR/backups/"homebrew-config.*(N))
 e2e_assert_eq "${#backup_dirs[@]}" 6 "后续成功仅清理本次备份"
+e2e_mark "备份检查"
 
 # 原来没有 .zshrc：失败后恢复为不存在，而非遗留新配置。
 export E2E_CONFIG_FAIL_STAGE=verify-brew
@@ -179,6 +184,7 @@ e2e_run_expect_failure "符号链接配置失败" /bin/zsh bin/macos-scripts set
 [[ -L "$E2E_HOME/.zshrc" ]] && e2e_pass ".zshrc 符号链接保留" || e2e_fail "符号链接被替换"
 assert_config_restored symlink
 rm "$E2E_HOME/.zshrc"
+e2e_mark "符号链接场景"
 
 # 缺失结束标记时提前拒绝，不能范围删除用户文件尾部。
 export E2E_CONFIG_FAIL_STAGE=none
@@ -201,6 +207,7 @@ e2e_run_expect_failure "已有配置锁时拒绝并发写入" /bin/zsh bin/macos
 [[ -d "$E2E_CONFIG_DIR/backups/.homebrew-config.lock" ]] && e2e_pass "不会删除其他配置进程的锁" || e2e_fail "误删配置锁"
 rmdir "$E2E_CONFIG_DIR/backups/.homebrew-config.lock"
 assert_config_restored concurrent
+e2e_mark "损坏/并发场景"
 
 # API 模式未安装 core tap 时，不强制克隆整个仓库。
 prepare_config_fixture
@@ -208,6 +215,7 @@ rm -rf "$CORE_REPO"
 e2e_run_expect_success "无 core tap 仍可配置镜像" /bin/zsh bin/macos-scripts setup brew configure
 [[ ! -d "$CORE_REPO" ]] && e2e_pass "未创建额外 core 仓库" || e2e_fail "意外创建 core 仓库"
 e2e_assert_transcript_not_contains 'git clone' "配置不克隆仓库"
+e2e_mark "无 core tap 场景"
 
 # 回滚自身失败时必须保留备份并清楚告知，不能宣称已全部恢复。
 prepare_config_fixture
@@ -218,4 +226,5 @@ e2e_assert_not_contains "$E2E_RUN_OUTPUT" '已恢复本次修改' "回滚失败�
 backup_dirs=("$E2E_CONFIG_DIR/backups/"homebrew-config.*(N))
 (( ${#backup_dirs[@]} > 0 )) && e2e_pass "回滚失败仍保留备份" || e2e_fail "备份丢失"
 
+e2e_mark "结束"
 e2e_summary

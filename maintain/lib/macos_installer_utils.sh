@@ -2,7 +2,6 @@
 # macOS 安装器相关的辅助函数集合。
 # 这些函数被 macos_sys_usb_maker.sh 等脚本复用，便于测试与维护。
 
-# shellcheck disable=SC1091
 source "${${(%):-%x}:A:h}/../../lib/utils.sh"
 
 sanitize_key() {

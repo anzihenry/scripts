@@ -2,46 +2,20 @@
 # filepath: tests/cli_validators_guard.sh
 
 set -euo pipefail
+source "${0:A:h}/lib/guard.sh"
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
-PASS_COUNT=0
 # 从 VERSION 权威文件读取，避免版本升级时测试断言漂移
 MACOS_SCRIPTS_VERSION="$(<"$REPO_ROOT/VERSION")"
-
-pass() {
-  printf '[PASS] %s\n' "$1"
-  PASS_COUNT=$((PASS_COUNT + 1))
-}
-
-fail() {
-  printf '[FAIL] %s\n' "$1" >&2
-  exit 1
-}
-
-assert_contains() {
-  local haystack="$1"
-  local needle="$2"
-  local name="$3"
-
-  if [[ "$haystack" != *"$needle"* ]]; then
-    printf 'missing substring: %s\noutput: %s\n' "$needle" "$haystack" >&2
-    fail "$name"
-  fi
-
-  pass "$name"
-}
 
 error() {
   printf 'ERROR:%s\n' "$*" >&2
 }
 
-# shellcheck disable=SC1091
 source "$REPO_ROOT/bin/lib/help.sh"
-# shellcheck disable=SC1091
 source "$REPO_ROOT/bin/lib/cli_runtime.sh"
-# shellcheck disable=SC1091
 source "$REPO_ROOT/bin/lib/validators.sh"
 source "$REPO_ROOT/tools/release/lib/validators_release.sh"
 source "$REPO_ROOT/tools/release/lib/help_release.sh"

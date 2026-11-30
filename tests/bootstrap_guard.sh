@@ -111,6 +111,20 @@ export PATH="$TEST_BIN:$PATH"
 
 # Zsh 自带 PTY 模块模拟真实控制终端，不依赖额外安装工具。
 zmodload zsh/zpty
+# 受限沙箱可能禁止创建 PTY；此时只跳过依赖真实控制终端的用例。
+# 探测放在清除了 EXIT trap 的子 shell 中：若 zpty 子进程继承 trap，
+# 会在退出时误删 E2E 沙箱。
+PTY_AVAILABLE=false
+if (
+  trap - EXIT
+  zpty -b bootstrap_probe /bin/true || exit 1
+  zpty -d bootstrap_probe 2>/dev/null
+  exit 0
+) 2>/dev/null; then
+  PTY_AVAILABLE=true
+else
+  print -u2 '[SKIP] 当前环境不允许创建 PTY，跳过 bootstrap 交互确认用例'
+fi
 export BOOTSTRAP_TEST_SCRIPT="$BOOTSTRAP"
 CONFIRM_RUNNER="$E2E_TMP_ROOT/confirm-runner.sh"
 cat > "$CONFIRM_RUNNER" <<'RUNNER'
@@ -275,18 +289,22 @@ for mode in local pipe; do
 done
 unset BOOTSTRAP_TEST_ARCH BOOTSTRAP_TEST_TRANSLATED
 for mode in local pipe; do
-  for answer in y Y '' n yes EOF; do
-    run_confirm_mode "$mode" "$answer"
-    e2e_assert_eq "$E2E_RUN_STATUS" 0 "$mode/${answer:-回车}: 确认正常结束"
-    if [[ "$answer" == y || "$answer" == Y ]]; then
-      e2e_assert_transcript_contains 'brew tap' "$mode/$answer: 从控制终端确认后继续"
-    else
-      e2e_assert_contains "$E2E_RUN_OUTPUT" '已取消 bootstrap' "$mode/${answer:-回车}: 默认取消"
-      e2e_assert_not_contains "$E2E_RUN_OUTPUT" 'bootstrap 失败，阶段:' "$mode/${answer:-回车}: 取消不报告失败"
-      e2e_assert_not_contains "$E2E_RUN_OUTPUT" 'bootstrap 已中断' "$mode/${answer:-回车}: 取消不报告中断"
-      e2e_assert_transcript_not_contains 'xcode-select ' "$mode/${answer:-回车}: 取消后不开始安装"
-    fi
-  done
+  if [[ "$PTY_AVAILABLE" == true ]]; then
+    for answer in y Y '' n yes EOF; do
+      run_confirm_mode "$mode" "$answer"
+      e2e_assert_eq "$E2E_RUN_STATUS" 0 "$mode/${answer:-回车}: 确认正常结束"
+      if [[ "$answer" == y || "$answer" == Y ]]; then
+        e2e_assert_transcript_contains 'brew tap' "$mode/$answer: 从控制终端确认后继续"
+      else
+        e2e_assert_contains "$E2E_RUN_OUTPUT" '已取消 bootstrap' "$mode/${answer:-回车}: 默认取消"
+        e2e_assert_not_contains "$E2E_RUN_OUTPUT" 'bootstrap 失败，阶段:' "$mode/${answer:-回车}: 取消不报告失败"
+        e2e_assert_not_contains "$E2E_RUN_OUTPUT" 'bootstrap 已中断' "$mode/${answer:-回车}: 取消不报告中断"
+        e2e_assert_transcript_not_contains 'xcode-select ' "$mode/${answer:-回车}: 取消后不开始安装"
+      fi
+    done
+  else
+    e2e_skip "PTY 不可用：跳过 $mode 确认交互"
+  fi
 
   # 无控制终端的 CI 中，stdin 即使有 y 也不能替代终端授权。
   if ! (: </dev/tty) 2>/dev/null; then
@@ -635,11 +653,15 @@ done
 # 不传 --yes 时不主动注入 NONINTERACTIVE，也保留调用者的 INTERACTIVE。
 export BOOTSTRAP_TEST_INSTALL_SCENARIO=official-success
 rm -f "$E2E_TMP_ROOT/brew-ready"
-run_confirm_mode local y
-e2e_assert_eq "$E2E_RUN_STATUS" 0 '默认确认模式安装成功'
-e2e_assert_transcript_contains 'installer official NONINTERACTIVE=unset INTERACTIVE=1' '默认模式保留用户交互设置'
-e2e_assert_eq "$INTERACTIVE" 1 '安装器环境设置不修改父进程'
-unset INTERACTIVE
+if [[ "$PTY_AVAILABLE" == true ]]; then
+  run_confirm_mode local y
+  e2e_assert_eq "$E2E_RUN_STATUS" 0 '默认确认模式安装成功'
+  e2e_assert_transcript_contains 'installer official NONINTERACTIVE=unset INTERACTIVE=1' '默认模式保留用户交互设置'
+  e2e_assert_eq "$INTERACTIVE" 1 '安装器环境设置不修改父进程'
+  unset INTERACTIVE
+else
+  e2e_skip 'PTY 不可用：跳过默认确认模式安装'
+fi
 
 # 全新机器未找到 brew 时，也必须保留用户指定的 tap 远程地址。
 export TAP_REMOTE_URL='https://example.invalid/custom-tap.git'

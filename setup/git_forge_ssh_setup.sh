@@ -11,9 +11,7 @@ fi
 
 # 引入颜色库
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-# shellcheck disable=SC1091
 source "$SCRIPT_DIR/../lib/colors.sh"
-# shellcheck disable=SC1091
 source "$SCRIPT_DIR/../lib/utils.sh"
 source "$SCRIPT_DIR/../lib/config_writer.sh"
 
