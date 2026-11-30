@@ -112,9 +112,15 @@ export PATH="$TEST_BIN:$PATH"
 # Zsh 自带 PTY 模块模拟真实控制终端，不依赖额外安装工具。
 zmodload zsh/zpty
 # 受限沙箱可能禁止创建 PTY；此时只跳过依赖真实控制终端的用例。
+# 探测放在清除了 EXIT trap 的子 shell 中：若 zpty 子进程继承 trap，
+# 会在退出时误删 E2E 沙箱。
 PTY_AVAILABLE=false
-if zpty -b bootstrap_probe /bin/true 2>/dev/null; then
-  zpty -d bootstrap_probe 2>/dev/null || true
+if (
+  trap - EXIT
+  zpty -b bootstrap_probe /bin/true || exit 1
+  zpty -d bootstrap_probe 2>/dev/null
+  exit 0
+) 2>/dev/null; then
   PTY_AVAILABLE=true
 else
   print -u2 '[SKIP] 当前环境不允许创建 PTY，跳过 bootstrap 交互确认用例'
