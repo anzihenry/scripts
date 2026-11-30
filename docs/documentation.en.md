@@ -2,7 +2,7 @@
 title: Documentation conventions
 status: current
 owner: project-maintainers
-updated: 2026-10-10
+updated: 2026-11-30
 ---
 
 # Documentation conventions
@@ -36,4 +36,4 @@ Test commands are maintained only in [development and validation](guides/develop
 
 Use relative links; moving documents also requires caller and package updates. Link language counterparts mutually and prefer English targets in English navigation. Keep technical paths, commands, and historical logs unchanged. Match owner/status; updated reflects substantive revision of each language. Synchronize both languages when content changes.
 
-Current checks cover local links, metadata, language pairs, and script regressions recorded in migration validation. Dedicated documentation CI and mandatory independent-review gates are not integrated. Maintainers review current documents every 90 days; large logs/candidates stay external or Git-ignored.
+`tests/docs_guard.sh` checks local links, front matter, language pairs, and index reachability, and runs through `tests/run_all.sh` and CI. Mandatory independent-review gates are not integrated yet. Maintainers review current documents every 90 days; large logs/candidates stay external or Git-ignored.

@@ -1,4 +1,13 @@
+---
+title: 边界可靠性与维护职责收敛
+status: current
+owner: project-maintainers
+updated: 2026-11-30
+---
+
 # 边界可靠性与维护职责收敛
+
+[English](reliability-followup.en.md)
 
 目标：修复配置边界行为，将发布能力移出用户 CLI，补齐强制中断恢复和认证验证。
 

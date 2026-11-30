@@ -2,7 +2,7 @@
 title: 变更记录
 status: current
 owner: project-maintainers
-updated: 2026-10-22
+updated: 2026-11-30
 ---
 
 # 变更记录
@@ -12,6 +12,8 @@ updated: 2026-10-22
 此索引汇总历史发布说明，正式发布状态见[版本索引](docs/releases/README.md)。
 
 ## 未发布
+
+- 回归与文档治理：新增 guard 公共断言库并让 run_all 自动发现 guard、支持 `--keep-going`/`--jobs`；新增文档护栏校验相对链接、front matter、双语配对与索引可达性并接入 CI；CI 复用 composite action、启用并发取消；Bootstrap 校验片段去重，删除未使用 helper 与转发层。
 
 - 增加资源级内核锁、跨入口配置互斥及安装器信号退出；修复 first_line SIGPIPE 和条件调用错误传播。公共写入/执行组件统一、SSH 按职责拆分；新增初始化模块选择、无写入预览、阶段摘要及 pip 多键原子提交。Bootstrap 公共片段自动生成，新增多进程/中断回归与可配置 CI 矩阵。
 

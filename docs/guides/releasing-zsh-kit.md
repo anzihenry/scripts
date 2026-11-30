@@ -1,6 +1,15 @@
+---
+title: zsh-kit 版本与离线交付
+status: current
+owner: project-maintainers
+updated: 2026-11-30
+---
+
 # zsh-kit 版本与离线交付
 
-zsh-kit 独立于 macos-scripts 版本管理。当前组件为 **0.2.0，尚未发布**；本轮没有推送、打 tag、上传或创建外部仓库。
+[English](releasing-zsh-kit.en.md)
+
+zsh-kit 独立于 macos-scripts 版本管理。当前组件为 **0.2.1，尚未发布**；本轮没有推送、打 tag、上传或创建外部仓库。
 
 ## 版本规则
 
@@ -18,7 +27,7 @@ zsh-kit 独立于 macos-scripts 版本管理。当前组件为 **0.2.0，尚未�
 
    ```sh
    ZSH_KIT_SOURCE_URL=https://github.com/anzihenry/scripts \
-     zsh tools/package_zsh_kit.sh --build packages/zsh-kit /path/to/artifacts/zsh-kit-0.2.0
+     zsh tools/package_zsh_kit.sh --build packages/zsh-kit /path/to/artifacts/zsh-kit-0.2.1
    ```
 
 5. 对产物运行开发指南中的独立包验证，再审阅 `.zsh-kit-manifest`，确认版本、来源 revision、source_dirty=false 和逐文件摘要。
@@ -32,6 +41,6 @@ zsh-kit 独立于 macos-scripts 版本管理。当前组件为 **0.2.0，尚未�
 
 ## 消费者与回退
 
-示例当前 vendor 来自组件 0.2.0 的干净提交。`tests/fixtures/vendor/zsh-kit-0.1.0` 是不可修改的旧消费者基线，不用于新项目。两者的用途不同，不能为了通过测试直接改写基线。
+示例当前 vendor 来自组件 0.2.1 的干净提交。`tests/fixtures/vendor/zsh-kit-0.1.0` 是不可修改的旧消费者基线，不用于新项目。两者的用途不同，不能为了通过测试直接改写基线。
 
 同步工具和 `scripts/lib/artifact_runtime.sh` 一起升级。同步期间停止运行消费者；异常时检查报告的备份路径。正常回退可通过 Git 恢复整个 vendor 和 APP_KIT_VERSION 的同一提交，不只改 VERSION 文件。重新启动进程后再验证，不支持热升级。
