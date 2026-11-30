@@ -70,6 +70,10 @@ e2e_fail() {
   E2E_FAIL_COUNT=$((E2E_FAIL_COUNT + 1))
 }
 
+e2e_skip() {
+  printf '[SKIP] %s\n' "$1"
+}
+
 # 打印相对 e2e_begin 的累计耗时；用于定位偶发变慢的用例阶段。
 e2e_mark() {
   local label="$1" now="${EPOCHREALTIME:-$SECONDS}"
